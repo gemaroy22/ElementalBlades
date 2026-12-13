@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="elementalblades"
+version="1.0.0"
+displayName="Elemental Blades"
+description='''
+Четыре стихийных меча: Огня, Воды, Шторма и Тьмы.
+У каждого — два активных умения на правую кнопку мыши (ПКМ и Shift+ПКМ), эффекты на удар и красивые частицы.
+'''
+
+[[dependencies.elementalblades]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.elementalblades]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"

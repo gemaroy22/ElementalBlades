@@ -1,0 +1,28 @@
+{
+  "itemGroup.elementalblades": "Elemental Blades",
+
+  "item.elementalblades.fire_core": "Fire Core",
+  "item.elementalblades.water_core": "Water Core",
+  "item.elementalblades.storm_core": "Storm Core",
+  "item.elementalblades.dark_core": "Dark Core",
+
+  "item.elementalblades.fire_sword": "Sword of Fire",
+  "item.elementalblades.fire_sword.tooltip.primary": "Right Click - Flame Wave: a fan of fire ahead",
+  "item.elementalblades.fire_sword.tooltip.secondary": "Shift + Right Click - Meteor: a strike from the sky at your target",
+  "item.elementalblades.fire_sword.tooltip.passive": "Hits set enemies on fire",
+
+  "item.elementalblades.water_sword": "Sword of Water",
+  "item.elementalblades.water_sword.tooltip.primary": "Right Click - Tidal Dash: a surge forward that knocks enemies back",
+  "item.elementalblades.water_sword.tooltip.secondary": "Shift + Right Click - Healing Tide: heals players, slows enemies",
+  "item.elementalblades.water_sword.tooltip.passive": "Hits slow enemies",
+
+  "item.elementalblades.storm_sword": "Sword of Storm",
+  "item.elementalblades.storm_sword.tooltip.primary": "Right Click - Lightning Strike: a bolt with a chain arc",
+  "item.elementalblades.storm_sword.tooltip.secondary": "Shift + Right Click - Thunder Whirl: a twister that tosses enemies",
+  "item.elementalblades.storm_sword.tooltip.passive": "Chance to call lightning on hit",
+
+  "item.elementalblades.dark_sword": "Sword of Darkness",
+  "item.elementalblades.dark_sword.tooltip.primary": "Right Click - Shadow Dash: teleport forward, damaging enemies on the way",
+  "item.elementalblades.dark_sword.tooltip.secondary": "Shift + Right Click - Abyss: a black hole pulls enemies in",
+  "item.elementalblades.dark_sword.tooltip.passive": "Hits wither the enemy and heal you"
+}

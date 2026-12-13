@@ -1,0 +1,152 @@
+package com.example.elementalblades.util;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/** Общие помощники: частицы, звуки, поиск целей, урон. */
+public final class Fx {
+    private Fx() {
+    }
+
+    // ------------------------------------------------------------------ частицы
+
+    public static void particles(ServerLevel level, ParticleOptions type, Vec3 pos, int count, double spread, double speed) {
+        level.sendParticles(type, pos.x, pos.y, pos.z, count, spread, spread, spread, speed);
+    }
+
+    /** Кольцо частиц в горизонтальной плоскости. */
+    public static void ring(ServerLevel level, ParticleOptions type, Vec3 center, double radius, int points, double speed) {
+        for (int i = 0; i < points; i++) {
+            double angle = Math.PI * 2.0 * i / points;
+            level.sendParticles(type,
+                    center.x + Math.cos(angle) * radius, center.y, center.z + Math.sin(angle) * radius,
+                    1, 0.0, 0.0, 0.0, speed);
+        }
+    }
+
+    /** Линия из частиц между двумя точками. */
+    public static void line(ServerLevel level, ParticleOptions type, Vec3 from, Vec3 to, double step) {
+        Vec3 delta = to.subtract(from);
+        double length = delta.length();
+        if (length < 0.001) {
+            return;
+        }
+        Vec3 dir = delta.scale(1.0 / length);
+        for (double t = 0.0; t <= length; t += step) {
+            Vec3 p = from.add(dir.scale(t));
+            level.sendParticles(type, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
+        }
+    }
+
+    // ------------------------------------------------------------------ звук
+
+    public static void sound(Level level, Vec3 pos, SoundEvent sound, float volume, float pitch) {
+        level.playSound(null, pos.x, pos.y, pos.z, sound, SoundSource.PLAYERS, volume, pitch);
+    }
+
+    // ------------------------------------------------------------------ цели
+
+    public static boolean isValidTarget(Player owner, LivingEntity entity) {
+        if (entity == owner || !entity.isAlive() || entity.isSpectator()) {
+            return false;
+        }
+        if (entity.isAlliedTo(owner)) {
+            return false;
+        }
+        if (entity instanceof TamableAnimal pet && pet.isOwnedBy(owner)) {
+            return false;
+        }
+        return !(entity instanceof ArmorStand);
+    }
+
+    public static List<LivingEntity> enemiesAround(ServerLevel level, Player owner, Vec3 center, double radius) {
+        AABB box = new AABB(center.x - radius, center.y - radius, center.z - radius,
+                center.x + radius, center.y + radius, center.z + radius);
+        double radiusSqr = radius * radius;
+        return level.getEntitiesOfClass(LivingEntity.class, box,
+                e -> isValidTarget(owner, e) && e.distanceToSqr(center) <= radiusSqr);
+    }
+
+    // ------------------------------------------------------------------ урон и движение
+
+    /** Физический урон от имени игрока. */
+    public static void hit(Player owner, LivingEntity target, float amount) {
+        target.invulnerableTime = 0;
+        target.hurt(owner.damageSources().playerAttack(owner), amount);
+    }
+
+    /** Магический урон от имени игрока. */
+    public static void magic(Player owner, LivingEntity target, float amount) {
+        target.invulnerableTime = 0;
+        target.hurt(owner.damageSources().indirectMagic(owner, owner), amount);
+    }
+
+    /** Задать скорость и синхронизировать её с клиентом (важно для игроков). */
+    public static void launch(Entity entity, Vec3 velocity) {
+        entity.setDeltaMovement(velocity);
+        entity.hurtMarked = true;
+    }
+
+    // ------------------------------------------------------------------ прицел
+
+    /**
+     * Точка, на которую смотрит игрок: позиция существа, точка попадания в блок
+     * либо (если ничего нет) верхняя поверхность земли под точкой на максимальной дальности.
+     */
+    public static Vec3 rayTarget(Player player, double range) {
+        Level level = player.level();
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        Vec3 end = eye.add(look.scale(range));
+
+        BlockHitResult block = level.clip(new ClipContext(eye, end,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        boolean missed = block.getType() == HitResult.Type.MISS;
+        Vec3 limit = missed ? end : block.getLocation();
+
+        AABB box = player.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0);
+        EntityHitResult entity = ProjectileUtil.getEntityHitResult(level, player, eye, limit, box,
+                e -> !e.isSpectator() && e.isPickable() && e != player);
+        if (entity != null) {
+            return entity.getEntity().position();
+        }
+        if (missed) {
+            BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,
+                    BlockPos.containing(end.x, end.y, end.z));
+            return Vec3.atBottomCenterOf(top);
+        }
+        return block.getLocation();
+    }
+
+    /** Примерное положение меча в руке игрока (для ауры). */
+    public static Vec3 handPos(Player player) {
+        Vec3 look = player.getLookAngle();
+        Vec3 flat = new Vec3(look.x, 0.0, look.z).normalize();
+        Vec3 right = flat.cross(new Vec3(0.0, 1.0, 0.0));
+        double side = player.getMainArm() == HumanoidArm.RIGHT ? 1.0 : -1.0;
+        return player.position()
+                .add(0.0, player.getBbHeight() * 0.62, 0.0)
+                .add(right.scale(0.4 * side))
+                .add(flat.scale(0.45));
+    }
+}
