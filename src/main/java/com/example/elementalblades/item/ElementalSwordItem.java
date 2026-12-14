@@ -1,5 +1,6 @@
 package com.example.elementalblades.item;
 
+import com.example.elementalblades.util.Fx;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -19,7 +20,7 @@ import java.util.List;
 /**
  * Базовый класс стихийного меча.
  * ПКМ — первое умение, Shift+ПКМ — второе, удар (ЛКМ) — пассивный эффект,
- * пока меч в руке — аура из частиц.
+ * пока меч в руке — аура из частиц и постоянный бонус (эффект зелья).
  */
 public abstract class ElementalSwordItem extends SwordItem {
     private final int primaryCooldown;
@@ -45,6 +46,10 @@ public abstract class ElementalSwordItem extends SwordItem {
     /** Частицы вокруг меча, пока он в руке. */
     protected abstract void aura(ServerLevel level, Player player);
 
+    /** Постоянный бонус, пока меч в основной руке (вызывается раз в секунду). */
+    protected void heldPassive(ServerLevel level, Player player) {
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -68,6 +73,8 @@ public abstract class ElementalSwordItem extends SwordItem {
         boolean result = super.hurtEnemy(stack, target, attacker);
         if (attacker.level() instanceof ServerLevel server) {
             onHit(server, target, attacker);
+            // лёгкий "отклик" удара: короткая тряска камеры рядом
+            Fx.shake(server, target.position(), 4.0, 0.35F, 3);
         }
         return result;
     }
@@ -75,9 +82,13 @@ public abstract class ElementalSwordItem extends SwordItem {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
-        if (selected && level instanceof ServerLevel server && entity instanceof Player player
-                && player.tickCount % 4 == 0) {
-            aura(server, player);
+        if (selected && level instanceof ServerLevel server && entity instanceof Player player) {
+            if (player.tickCount % 4 == 0) {
+                aura(server, player);
+            }
+            if (player.tickCount % 20 == 0) {
+                heldPassive(server, player);
+            }
         }
     }
 
@@ -87,5 +98,6 @@ public abstract class ElementalSwordItem extends SwordItem {
         tooltip.add(Component.translatable(key + ".tooltip.primary").withStyle(color));
         tooltip.add(Component.translatable(key + ".tooltip.secondary").withStyle(color));
         tooltip.add(Component.translatable(key + ".tooltip.passive").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(key + ".tooltip.held").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

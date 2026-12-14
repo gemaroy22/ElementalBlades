@@ -1,28 +1,27 @@
 {
   "itemGroup.elementalblades": "Стихийные мечи",
-
   "item.elementalblades.fire_core": "Ядро Огня",
   "item.elementalblades.water_core": "Ядро Воды",
   "item.elementalblades.storm_core": "Ядро Шторма",
   "item.elementalblades.dark_core": "Ядро Тьмы",
-
   "item.elementalblades.fire_sword": "Меч Огня",
   "item.elementalblades.fire_sword.tooltip.primary": "ПКМ — Огненная волна: веер пламени вперёд",
   "item.elementalblades.fire_sword.tooltip.secondary": "Shift + ПКМ — Метеор: удар с небес в точку прицела",
   "item.elementalblades.fire_sword.tooltip.passive": "Удар поджигает врага",
-
   "item.elementalblades.water_sword": "Меч Воды",
   "item.elementalblades.water_sword.tooltip.primary": "ПКМ — Приливный рывок: бросок вперёд, сбивающий врагов",
   "item.elementalblades.water_sword.tooltip.secondary": "Shift + ПКМ — Целебный прилив: лечит игроков, замедляет врагов",
   "item.elementalblades.water_sword.tooltip.passive": "Удар замедляет врага",
-
   "item.elementalblades.storm_sword": "Меч Шторма",
   "item.elementalblades.storm_sword.tooltip.primary": "ПКМ — Удар молнии: молния с цепной дугой",
   "item.elementalblades.storm_sword.tooltip.secondary": "Shift + ПКМ — Грозовой вихрь: смерч подбрасывает врагов",
   "item.elementalblades.storm_sword.tooltip.passive": "Шанс призвать молнию при ударе",
-
   "item.elementalblades.dark_sword": "Меч Тьмы",
   "item.elementalblades.dark_sword.tooltip.primary": "ПКМ — Теневой рывок: телепорт вперёд с уроном по пути",
   "item.elementalblades.dark_sword.tooltip.secondary": "Shift + ПКМ — Бездна: чёрная дыра затягивает врагов",
-  "item.elementalblades.dark_sword.tooltip.passive": "Удар иссушает врага и лечит тебя"
+  "item.elementalblades.dark_sword.tooltip.passive": "Удар иссушает врага и лечит тебя",
+  "item.elementalblades.fire_sword.tooltip.held": "В руке: огнестойкость",
+  "item.elementalblades.water_sword.tooltip.held": "В руке: подводное дыхание и грация дельфина в воде",
+  "item.elementalblades.storm_sword.tooltip.held": "В руке: небольшое ускорение",
+  "item.elementalblades.dark_sword.tooltip.held": "В руке: ночное зрение в темноте"
 }

@@ -1,5 +1,7 @@
 package com.example.elementalblades.util;
 
+import com.example.elementalblades.network.ModNetwork;
+import com.example.elementalblades.network.ScreenFxPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.PacketDistributor;
 
 import java.util.List;
 
@@ -62,6 +65,32 @@ public final class Fx {
 
     public static void sound(Level level, Vec3 pos, SoundEvent sound, float volume, float pitch) {
         level.playSound(null, pos.x, pos.y, pos.z, sound, SoundSource.PLAYERS, volume, pitch);
+    }
+
+    // ------------------------------------------------------------------ экран (тряска камеры и вспышки)
+
+    public static int argb(int a, int r, int g, int b) {
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    /**
+     * Тряска камеры и/или цветная вспышка экрана у всех игроков в радиусе radius от pos.
+     * Сила падает с расстоянием. shake — амплитуда в градусах (0.5 слабо, 3 очень сильно),
+     * flashArgb — ARGB, альфа = максимальная яркость вспышки. Нулевые значения отключают часть эффекта.
+     */
+    public static void screenFx(ServerLevel level, Vec3 pos, double radius,
+                                float shake, int shakeTicks, int flashArgb, int flashTicks) {
+        if ((shake <= 0.0F || shakeTicks <= 0) && ((flashArgb >>> 24) == 0 || flashTicks <= 0)) {
+            return;
+        }
+        ModNetwork.CHANNEL.send(
+                PacketDistributor.NEAR.with(() ->
+                        new PacketDistributor.TargetPoint(pos.x, pos.y, pos.z, radius, level.dimension())),
+                new ScreenFxPacket(pos.x, pos.y, pos.z, (float) radius, shake, shakeTicks, flashArgb, flashTicks));
+    }
+
+    public static void shake(ServerLevel level, Vec3 pos, double radius, float strength, int ticks) {
+        screenFx(level, pos, radius, strength, ticks, 0, 0);
     }
 
     // ------------------------------------------------------------------ цели
