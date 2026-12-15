@@ -91,7 +91,7 @@ public class NatureStaffItem extends ElementalSwordItem {
                 thorn(level, base, height);
             }
             Vec3 center = line.add(0.0, 1.0, 0.0);
-            level.sendParticles(leaves(), center.x, center.y, center.z, 10, 0.8, 0.6, 0.8, 0.1);
+            level.sendParticles(leaves(), center.x, center.y, center.z, Fx.n(10), 0.8, 0.6, 0.8, 0.1);
             if (i % 2 == 0) {
                 Fx.sound(level, line, SoundEvents.GRASS_BREAK, 1.0F, 0.8F + i * 0.04F);
             }
@@ -177,7 +177,7 @@ public class NatureStaffItem extends ElementalSwordItem {
                 }
             }
             if (i % 3 == 0 && i < duration - 6) {
-                level.sendParticles(leaves(), base.x, base.y + 5.0, base.z, 4, 2.4, 0.4, 2.4, 0.02);
+                level.sendParticles(leaves(), base.x, base.y + 5.0, base.z, Fx.n(4), 2.4, 0.4, 2.4, 0.02);
             }
             if (i % 20 == 5) {
                 pulse(level, player, base, radius);
@@ -286,7 +286,7 @@ public class NatureStaffItem extends ElementalSwordItem {
             if (i % 5 == 0) {
                 double ox = (level.random.nextDouble() - 0.5) * radius * 1.6;
                 double oz = (level.random.nextDouble() - 0.5) * radius * 1.6;
-                level.sendParticles(leaves(), target.x + ox, target.y + 0.5, target.z + oz, 6, 0.3, 0.5, 0.3, 0.05);
+                level.sendParticles(leaves(), target.x + ox, target.y + 0.5, target.z + oz, Fx.n(6), 0.3, 0.5, 0.3, 0.05);
             }
             if (i % 20 == 0) {
                 Fx.sound(level, target, SoundEvents.GRASS_BREAK, 1.0F, 0.6F);
@@ -337,6 +337,16 @@ public class NatureStaffItem extends ElementalSwordItem {
     // ------------------------------------------------------------------ пассивки
 
     @Override
+    protected net.minecraft.core.particles.ParticleOptions flareMain() {
+        return leaves();
+    }
+
+    @Override
+    protected net.minecraft.core.particles.ParticleOptions flareAccent() {
+        return ParticleTypes.HAPPY_VILLAGER;
+    }
+
+    @Override
     protected void onHit(ServerLevel level, LivingEntity target, LivingEntity attacker) {
         target.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
         Vec3 c = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
@@ -349,9 +359,9 @@ public class NatureStaffItem extends ElementalSwordItem {
     @Override
     protected void aura(ServerLevel level, Player player) {
         Vec3 h = Fx.handPos(player);
-        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, h.x, h.y, h.z, 1, 0.2, 0.25, 0.2, 0.0);
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, h.x, h.y, h.z, Fx.n(1), 0.2, 0.25, 0.2, 0.0);
         if (level.random.nextInt(3) == 0) {
-            level.sendParticles(leaves(), h.x, h.y, h.z, 2, 0.2, 0.2, 0.2, 0.02);
+            level.sendParticles(leaves(), h.x, h.y, h.z, Fx.n(2), 0.2, 0.2, 0.2, 0.02);
         }
     }
 

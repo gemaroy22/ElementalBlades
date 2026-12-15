@@ -66,10 +66,10 @@ public class DarkSwordItem extends ElementalSwordItem {
         // шлейф из теней вдоль пути
         for (double t = 0.0; t <= length; t += 0.35) {
             Vec3 p = start.add(dir.scale(t)).add(0.0, 0.9, 0.0);
-            level.sendParticles(ParticleTypes.SQUID_INK, p.x, p.y, p.z, 2, 0.2, 0.4, 0.2, 0.02);
-            level.sendParticles(ParticleTypes.PORTAL, p.x, p.y, p.z, 4, 0.3, 0.5, 0.3, 0.3);
+            level.sendParticles(ParticleTypes.SQUID_INK, p.x, p.y, p.z, Fx.n(2), 0.2, 0.4, 0.2, 0.02);
+            level.sendParticles(ParticleTypes.PORTAL, p.x, p.y, p.z, Fx.n(4), 0.3, 0.5, 0.3, 0.3);
             if (level.random.nextInt(4) == 0) {
-                level.sendParticles(ParticleTypes.SCULK_SOUL, p.x, p.y, p.z, 1, 0.2, 0.3, 0.2, 0.01);
+                level.sendParticles(ParticleTypes.SCULK_SOUL, p.x, p.y, p.z, Fx.n(1), 0.2, 0.3, 0.2, 0.01);
             }
         }
         Fx.particles(level, ParticleTypes.SMOKE, start.add(0.0, 1.0, 0.0), 30, 0.4, 0.05);
@@ -167,8 +167,8 @@ public class DarkSwordItem extends ElementalSwordItem {
 
         TaskScheduler.repeat(duration, 1, i -> {
             // ядро
-            level.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y, c.z, 6, 0.25, 0.25, 0.25, 0.01);
-            level.sendParticles(ParticleTypes.SMOKE, c.x, c.y, c.z, 5, 0.3, 0.3, 0.3, 0.02);
+            level.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y, c.z, Fx.n(6), 0.25, 0.25, 0.25, 0.01);
+            level.sendParticles(ParticleTypes.SMOKE, c.x, c.y, c.z, Fx.n(5), 0.3, 0.3, 0.3, 0.02);
 
             // три закрученные спиральные руки
             for (int arm = 0; arm < 3; arm++) {
@@ -178,9 +178,9 @@ public class DarkSwordItem extends ElementalSwordItem {
                     double x = c.x + Math.cos(angle) * r;
                     double z = c.z + Math.sin(angle) * r;
                     double y = c.y + Math.sin(angle * 2.0) * 0.3;
-                    level.sendParticles(ParticleTypes.PORTAL, x, y, z, 2, 0.1, 0.1, 0.1, 0.1);
+                    level.sendParticles(ParticleTypes.PORTAL, x, y, z, Fx.n(2), 0.1, 0.1, 0.1, 0.1);
                     if (s % 2 == 0) {
-                        level.sendParticles(ParticleTypes.REVERSE_PORTAL, x, y, z, 1, 0.1, 0.1, 0.1, 0.02);
+                        level.sendParticles(ParticleTypes.REVERSE_PORTAL, x, y, z, Fx.n(1), 0.1, 0.1, 0.1, 0.02);
                     }
                 }
             }
@@ -250,7 +250,7 @@ public class DarkSwordItem extends ElementalSwordItem {
     private static void collapse(ServerLevel level, Player player, Vec3 c, double radius) {
         Fx.sound(level, c, SoundEvents.GENERIC_EXPLODE, 1.5F, 0.5F);
         Fx.sound(level, c, SoundEvents.WARDEN_SONIC_BOOM, 1.5F, 0.8F);
-        level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 3, 0.5, 0.5, 0.5, 0.0);
+        level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, Fx.n(3), 0.5, 0.5, 0.5, 0.0);
         Fx.particles(level, ParticleTypes.REVERSE_PORTAL, c, 120, 0.5, 0.9);
         Fx.particles(level, ParticleTypes.SQUID_INK, c, 60, 0.4, 0.5);
         Fx.particles(level, ParticleTypes.SMOKE, c, 40, 0.6, 0.15);
@@ -316,6 +316,16 @@ public class DarkSwordItem extends ElementalSwordItem {
     }
 
     @Override
+    protected net.minecraft.core.particles.ParticleOptions flareMain() {
+        return ParticleTypes.PORTAL;
+    }
+
+    @Override
+    protected net.minecraft.core.particles.ParticleOptions flareAccent() {
+        return ParticleTypes.SCULK_SOUL;
+    }
+
+    @Override
     protected void onHit(ServerLevel level, LivingEntity target, LivingEntity attacker) {
         target.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 0));
         target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0));
@@ -332,10 +342,10 @@ public class DarkSwordItem extends ElementalSwordItem {
     @Override
     protected void aura(ServerLevel level, Player player) {
         Vec3 h = Fx.handPos(player);
-        level.sendParticles(ParticleTypes.PORTAL, h.x, h.y, h.z, 3, 0.2, 0.3, 0.2, 0.3);
-        level.sendParticles(ParticleTypes.SMOKE, h.x, h.y, h.z, 1, 0.15, 0.2, 0.15, 0.01);
+        level.sendParticles(ParticleTypes.PORTAL, h.x, h.y, h.z, Fx.n(3), 0.2, 0.3, 0.2, 0.3);
+        level.sendParticles(ParticleTypes.SMOKE, h.x, h.y, h.z, Fx.n(1), 0.15, 0.2, 0.15, 0.01);
         if (level.random.nextInt(4) == 0) {
-            level.sendParticles(ParticleTypes.SCULK_SOUL, h.x, h.y, h.z, 1, 0.15, 0.2, 0.15, 0.01);
+            level.sendParticles(ParticleTypes.SCULK_SOUL, h.x, h.y, h.z, Fx.n(1), 0.15, 0.2, 0.15, 0.01);
         }
     }
 

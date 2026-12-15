@@ -162,9 +162,9 @@ public class StormSwordItem extends ElementalSwordItem {
                     double a = angle + arm * Math.PI;
                     double x = c.x + Math.cos(a) * radius;
                     double z = c.z + Math.sin(a) * radius;
-                    level.sendParticles(ParticleTypes.CLOUD, x, y, z, 1, 0.05, 0.05, 0.05, 0.0);
+                    level.sendParticles(ParticleTypes.CLOUD, x, y, z, Fx.n(1), 0.05, 0.05, 0.05, 0.0);
                     if ((h + i) % 4 == 0) {
-                        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 1, 0.1, 0.1, 0.1, 0.0);
+                        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, Fx.n(1), 0.1, 0.1, 0.1, 0.0);
                     }
                 }
             }
@@ -258,6 +258,16 @@ public class StormSwordItem extends ElementalSwordItem {
     }
 
     @Override
+    protected net.minecraft.core.particles.ParticleOptions flareMain() {
+        return ParticleTypes.ELECTRIC_SPARK;
+    }
+
+    @Override
+    protected net.minecraft.core.particles.ParticleOptions flareAccent() {
+        return ParticleTypes.CLOUD;
+    }
+
+    @Override
     protected void onHit(ServerLevel level, LivingEntity target, LivingEntity attacker) {
         Vec3 c = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
         Fx.particles(level, ParticleTypes.ELECTRIC_SPARK, c, 25, 0.4, 0.4);
@@ -276,9 +286,9 @@ public class StormSwordItem extends ElementalSwordItem {
     @Override
     protected void aura(ServerLevel level, Player player) {
         Vec3 h = Fx.handPos(player);
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, h.x, h.y, h.z, 2, 0.2, 0.3, 0.2, 0.2);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, h.x, h.y, h.z, Fx.n(2), 0.2, 0.3, 0.2, 0.2);
         if (level.random.nextInt(4) == 0) {
-            level.sendParticles(ParticleTypes.CLOUD, h.x, h.y, h.z, 1, 0.1, 0.1, 0.1, 0.01);
+            level.sendParticles(ParticleTypes.CLOUD, h.x, h.y, h.z, Fx.n(1), 0.1, 0.1, 0.1, 0.01);
         }
     }
 

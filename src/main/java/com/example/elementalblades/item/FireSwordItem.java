@@ -64,12 +64,12 @@ public class FireSwordItem extends ElementalSwordItem {
             for (int k = -6; k <= 6; k++) {
                 Vec3 dir = look.yRot((float) (k * 0.1));
                 Vec3 p = origin.add(dir.scale(dist));
-                level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 2, 0.08, 0.08, 0.08, 0.02);
+                level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, Fx.n(2), 0.08, 0.08, 0.08, 0.02);
                 if (k % 2 == 0) {
-                    level.sendParticles(ParticleTypes.SMALL_FLAME, p.x, p.y, p.z, 1, 0.1, 0.1, 0.1, 0.01);
+                    level.sendParticles(ParticleTypes.SMALL_FLAME, p.x, p.y, p.z, Fx.n(1), 0.1, 0.1, 0.1, 0.01);
                 }
                 if ((k + i) % 4 == 0) {
-                    level.sendParticles(ParticleTypes.LAVA, p.x, p.y, p.z, 1, 0.1, 0.1, 0.1, 0.0);
+                    level.sendParticles(ParticleTypes.LAVA, p.x, p.y, p.z, Fx.n(1), 0.1, 0.1, 0.1, 0.0);
                 }
             }
 
@@ -129,9 +129,9 @@ public class FireSwordItem extends ElementalSwordItem {
             // дымный след
             double y = height - i * (height / (steps - 1));
             Vec3 m = target.add(0.0, y, 0.0);
-            level.sendParticles(ParticleTypes.LAVA, m.x, m.y, m.z, 6, 0.5, 0.5, 0.5, 0.0);
-            level.sendParticles(ParticleTypes.FLAME, m.x, m.y, m.z, 25, 0.6, 0.6, 0.6, 0.05);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, m.x, m.y + 1.0, m.z, 8, 0.4, 0.8, 0.4, 0.02);
+            level.sendParticles(ParticleTypes.LAVA, m.x, m.y, m.z, Fx.n(6), 0.5, 0.5, 0.5, 0.0);
+            level.sendParticles(ParticleTypes.FLAME, m.x, m.y, m.z, Fx.n(25), 0.6, 0.6, 0.6, 0.05);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, m.x, m.y + 1.0, m.z, Fx.n(8), 0.4, 0.8, 0.4, 0.02);
 
             if (i == steps - 1) {
                 rock.remove();
@@ -149,7 +149,7 @@ public class FireSwordItem extends ElementalSwordItem {
         Fx.sound(level, center, SoundEvents.GENERIC_EXPLODE, 2.0F, 0.7F);
         Fx.sound(level, center, SoundEvents.DRAGON_FIREBALL_EXPLODE, 1.5F, 0.8F);
         Fx.sound(level, center, SoundEvents.LAVA_EXTINGUISH, 1.5F, 0.6F);
-        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y + 0.5, center.z, 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y + 0.5, center.z, Fx.n(1), 0.0, 0.0, 0.0, 0.0);
         Fx.particles(level, ParticleTypes.LAVA, center.add(0.0, 0.5, 0.0), 40, 1.5, 0.0);
         Fx.screenFx(level, center, 48.0, 3.0F, 20, Fx.argb(150, 255, 170, 60), 10);
 
@@ -253,6 +253,16 @@ public class FireSwordItem extends ElementalSwordItem {
     }
 
     @Override
+    protected net.minecraft.core.particles.ParticleOptions flareMain() {
+        return ParticleTypes.FLAME;
+    }
+
+    @Override
+    protected net.minecraft.core.particles.ParticleOptions flareAccent() {
+        return ParticleTypes.LAVA;
+    }
+
+    @Override
     protected void onHit(ServerLevel level, LivingEntity target, LivingEntity attacker) {
         target.setSecondsOnFire(5);
         Vec3 c = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
@@ -266,9 +276,9 @@ public class FireSwordItem extends ElementalSwordItem {
     @Override
     protected void aura(ServerLevel level, Player player) {
         Vec3 h = Fx.handPos(player);
-        level.sendParticles(ParticleTypes.FLAME, h.x, h.y, h.z, 2, 0.12, 0.2, 0.12, 0.01);
+        level.sendParticles(ParticleTypes.FLAME, h.x, h.y, h.z, Fx.n(2), 0.12, 0.2, 0.12, 0.01);
         if (level.random.nextInt(3) == 0) {
-            level.sendParticles(ParticleTypes.LAVA, h.x, h.y, h.z, 1, 0.1, 0.1, 0.1, 0.0);
+            level.sendParticles(ParticleTypes.LAVA, h.x, h.y, h.z, Fx.n(1), 0.1, 0.1, 0.1, 0.0);
         }
     }
 

@@ -1,6 +1,8 @@
 package com.example.elementalblades.util;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
@@ -93,6 +95,11 @@ public final class Visual {
             v.resize(to, 0.06F, to, ticks);
             v.removeAfter(ticks + 3);
         }
+        // частицы того же материала расходятся вместе с волной
+        BlockParticleOption dust = new BlockParticleOption(ParticleTypes.BLOCK, block.defaultBlockState());
+        Fx.expandingRing(level, dust, center.add(0.0, 0.1, 0.0), from * 0.5, to * 0.5, Math.max(ticks, 2),
+                10 + (int) (to * 3.0));
+        Fx.particles(level, dust, center.add(0.0, 0.3, 0.0), 14, Math.max(0.4, from * 0.4), 0.12);
     }
 
     /** Зигзагообразная молния-дуга из светящихся лучей. Живёт ~5 тиков. */
@@ -114,8 +121,11 @@ public final class Visual {
             }
             beam(level, Blocks.WHITE_CONCRETE, previous, next, 0.07F).shrinkAndRemove(3);
             beam(level, Blocks.YELLOW_STAINED_GLASS, previous, next, 0.24F).shrinkAndRemove(4);
+            Fx.line(level, ParticleTypes.ELECTRIC_SPARK, previous, next, 0.5);
             previous = next;
         }
+        Fx.burst(level, ParticleTypes.ELECTRIC_SPARK, to, 10, 0.35);
+        Fx.burst(level, ParticleTypes.ELECTRIC_SPARK, from, 6, 0.25);
     }
 
     // ------------------------------------------------------------------ вращения

@@ -71,9 +71,9 @@ public class WaterSwordItem extends ElementalSwordItem {
                 ring.removeAfter(9);
             }
 
-            level.sendParticles(ParticleTypes.SPLASH, pos.x, pos.y, pos.z, 25, 0.5, 0.6, 0.5, 0.2);
-            level.sendParticles(ParticleTypes.BUBBLE, pos.x, pos.y, pos.z, 10, 0.5, 0.6, 0.5, 0.1);
-            level.sendParticles(ParticleTypes.BUBBLE_POP, pos.x, pos.y, pos.z, 6, 0.5, 0.6, 0.5, 0.05);
+            level.sendParticles(ParticleTypes.SPLASH, pos.x, pos.y, pos.z, Fx.n(25), 0.5, 0.6, 0.5, 0.2);
+            level.sendParticles(ParticleTypes.BUBBLE, pos.x, pos.y, pos.z, Fx.n(10), 0.5, 0.6, 0.5, 0.1);
+            level.sendParticles(ParticleTypes.BUBBLE_POP, pos.x, pos.y, pos.z, Fx.n(6), 0.5, 0.6, 0.5, 0.05);
             player.fallDistance = 0.0F;
 
             for (LivingEntity e : Fx.enemiesAround(level, player, pos, 2.2)) {
@@ -199,10 +199,9 @@ public class WaterSwordItem extends ElementalSwordItem {
                 double a = rnd.nextDouble() * Math.PI * 2.0;
                 double d = Math.sqrt(rnd.nextDouble()) * radius;
                 level.sendParticles(ParticleTypes.RAIN,
-                        c.x + Math.cos(a) * d, c.y + 3.0, c.z + Math.sin(a) * d,
-                        1, 0.0, 0.2, 0.0, 0.0);
+                        c.x + Math.cos(a) * d, c.y + 3.0, c.z + Math.sin(a) * d, Fx.n(1), 0.0, 0.2, 0.0, 0.0);
             }
-            level.sendParticles(ParticleTypes.BUBBLE, c.x, c.y + 0.3, c.z, 6, 0.3, 0.8, 0.3, 0.05);
+            level.sendParticles(ParticleTypes.BUBBLE, c.x, c.y + 0.3, c.z, Fx.n(6), 0.3, 0.8, 0.3, 0.05);
         });
     }
 
@@ -258,6 +257,16 @@ public class WaterSwordItem extends ElementalSwordItem {
     }
 
     @Override
+    protected net.minecraft.core.particles.ParticleOptions flareMain() {
+        return ParticleTypes.SPLASH;
+    }
+
+    @Override
+    protected net.minecraft.core.particles.ParticleOptions flareAccent() {
+        return ParticleTypes.BUBBLE_POP;
+    }
+
+    @Override
     protected void onHit(ServerLevel level, LivingEntity target, LivingEntity attacker) {
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
         Vec3 c = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
@@ -270,10 +279,10 @@ public class WaterSwordItem extends ElementalSwordItem {
     @Override
     protected void aura(ServerLevel level, Player player) {
         Vec3 h = Fx.handPos(player);
-        level.sendParticles(ParticleTypes.DRIPPING_WATER, h.x, h.y, h.z, 1, 0.12, 0.1, 0.12, 0.0);
-        level.sendParticles(ParticleTypes.BUBBLE_POP, h.x, h.y, h.z, 1, 0.15, 0.2, 0.15, 0.0);
+        level.sendParticles(ParticleTypes.DRIPPING_WATER, h.x, h.y, h.z, Fx.n(1), 0.12, 0.1, 0.12, 0.0);
+        level.sendParticles(ParticleTypes.BUBBLE_POP, h.x, h.y, h.z, Fx.n(1), 0.15, 0.2, 0.15, 0.0);
         if (level.random.nextInt(3) == 0) {
-            level.sendParticles(ParticleTypes.SPLASH, h.x, h.y, h.z, 2, 0.15, 0.1, 0.15, 0.0);
+            level.sendParticles(ParticleTypes.SPLASH, h.x, h.y, h.z, Fx.n(2), 0.15, 0.1, 0.15, 0.0);
         }
     }
 

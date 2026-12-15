@@ -33,14 +33,52 @@ public final class Fx {
 
     // ------------------------------------------------------------------ частицы
 
+    /** Общий множитель количества частиц во всех эффектах мода (1.0 — как раньше). */
+    public static final double PARTICLE_SCALE = 2.5;
+
+    /** Масштабирует количество частиц на PARTICLE_SCALE (минимум 1, максимум 500 за вызов). */
+    public static int n(int count) {
+        return Math.max(1, Math.min(500, (int) Math.round(count * PARTICLE_SCALE)));
+    }
+
     public static void particles(ServerLevel level, ParticleOptions type, Vec3 pos, int count, double spread, double speed) {
-        level.sendParticles(type, pos.x, pos.y, pos.z, count, spread, spread, spread, speed);
+        level.sendParticles(type, pos.x, pos.y, pos.z, n(count), spread, spread, spread, speed);
+    }
+
+    /** Частицы, разлетающиеся из точки во все стороны (count не масштабируется: каждая — отдельный пакет). */
+    public static void burst(ServerLevel level, ParticleOptions type, Vec3 pos, int count, double speed) {
+        for (int i = 0; i < count; i++) {
+            double x = level.random.nextGaussian();
+            double y = level.random.nextGaussian();
+            double z = level.random.nextGaussian();
+            double len = Math.sqrt(x * x + y * y + z * z);
+            if (len < 1.0E-4) {
+                continue;
+            }
+            level.sendParticles(type, pos.x, pos.y, pos.z, 0, x / len, y / len, z / len, speed);
+        }
+    }
+
+    /** Вертикальный столб частиц от base вверх на height. */
+    public static void column(ServerLevel level, ParticleOptions type, Vec3 base, double height, double radius, int count) {
+        level.sendParticles(type, base.x, base.y + height * 0.5, base.z, n(count), radius, height * 0.5, radius, 0.0);
+    }
+
+    /** Расширяющееся по земле кольцо частиц: радиус растёт от from до to за ticks тиков. */
+    public static void expandingRing(ServerLevel level, ParticleOptions type, Vec3 center,
+                                     double from, double to, int ticks, int points) {
+        final int steps = Math.max(1, ticks);
+        TaskScheduler.repeat(steps, 1, i -> {
+            double r = from + (to - from) * (i + 1) / steps;
+            ring(level, type, center, r, points, 0.0);
+        });
     }
 
     /** Кольцо частиц в горизонтальной плоскости. */
     public static void ring(ServerLevel level, ParticleOptions type, Vec3 center, double radius, int points, double speed) {
-        for (int i = 0; i < points; i++) {
-            double angle = Math.PI * 2.0 * i / points;
+        int total = n(points);
+        for (int i = 0; i < total; i++) {
+            double angle = Math.PI * 2.0 * i / total;
             level.sendParticles(type,
                     center.x + Math.cos(angle) * radius, center.y, center.z + Math.sin(angle) * radius,
                     1, 0.0, 0.0, 0.0, speed);
@@ -55,9 +93,9 @@ public final class Fx {
             return;
         }
         Vec3 dir = delta.scale(1.0 / length);
-        for (double t = 0.0; t <= length; t += step) {
+        for (double t = 0.0; t <= length; t += step / 1.8) {
             Vec3 p = from.add(dir.scale(t));
-            level.sendParticles(type, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.0);
+            level.sendParticles(type, p.x, p.y, p.z, 2, 0.08, 0.08, 0.08, 0.0);
         }
     }
 

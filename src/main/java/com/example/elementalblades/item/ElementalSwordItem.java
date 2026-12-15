@@ -1,6 +1,8 @@
 package com.example.elementalblades.item;
 
 import com.example.elementalblades.util.Fx;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -13,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.ChatFormatting;
 
 import javax.annotation.Nullable;
@@ -59,6 +62,16 @@ public abstract class ElementalSwordItem extends SwordItem {
 
     /** Скилл 3 (C). */
     protected abstract boolean tertiary(ServerLevel level, Player player);
+
+    /** Основные частицы стихии (кольцо, столб и вспышка при применении любого скилла). */
+    protected ParticleOptions flareMain() {
+        return ParticleTypes.CRIT;
+    }
+
+    /** Дополнительные частицы стихии (искры от оружия). */
+    protected ParticleOptions flareAccent() {
+        return ParticleTypes.POOF;
+    }
 
     /** Пассивный эффект при ударе. */
     protected abstract void onHit(ServerLevel level, LivingEntity target, LivingEntity attacker);
@@ -120,9 +133,21 @@ public abstract class ElementalSwordItem extends SwordItem {
         if (!used) {
             return false;
         }
+        flare(level, player);
         stack.getOrCreateTag().putLong(TAG_READY + index, level.getGameTime() + cooldowns[index]);
         stack.hurtAndBreak(2, player, p -> p.broadcastBreakEvent(hand));
         return true;
+    }
+
+    /** Вспышка частиц при применении скилла: кольцо по земле, столб вокруг игрока и искры из оружия. */
+    private void flare(ServerLevel level, Player player) {
+        Vec3 feet = player.position();
+        ParticleOptions main = flareMain();
+        ParticleOptions accent = flareAccent();
+        Fx.expandingRing(level, main, feet.add(0.0, 0.15, 0.0), 0.8, 4.5, 8, 14);
+        Fx.column(level, main, feet, 2.2, 0.5, 16);
+        Fx.burst(level, main, feet.add(0.0, 1.0, 0.0), 22, 0.35);
+        Fx.burst(level, accent, Fx.handPos(player), 16, 0.25);
     }
 
     /** Нажатие клавиши скилла из пакета: применить скилл index. */

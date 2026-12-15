@@ -74,9 +74,9 @@ public class SandSwordItem extends ElementalSwordItem {
             for (int k = -6; k <= 6; k++) {
                 Vec3 dir = look.yRot((float) (k * 0.1));
                 Vec3 p = origin.add(dir.scale(dist));
-                level.sendParticles(sandDust(), p.x, p.y, p.z, 4, 0.15, 0.15, 0.15, 0.05);
+                level.sendParticles(sandDust(), p.x, p.y, p.z, Fx.n(4), 0.15, 0.15, 0.15, 0.05);
                 if (k % 3 == 0) {
-                    level.sendParticles(ParticleTypes.POOF, p.x, p.y, p.z, 1, 0.1, 0.1, 0.1, 0.02);
+                    level.sendParticles(ParticleTypes.POOF, p.x, p.y, p.z, Fx.n(1), 0.1, 0.1, 0.1, 0.02);
                 }
             }
             Vec3 center = origin.add(look.scale(dist));
@@ -161,7 +161,7 @@ public class SandSwordItem extends ElementalSwordItem {
                 }
             }
 
-            level.sendParticles(sandDust(), c.x, c.y + 1.5, c.z, 14, radius * 0.5, 1.0, radius * 0.5, 0.05);
+            level.sendParticles(sandDust(), c.x, c.y + 1.5, c.z, Fx.n(14), radius * 0.5, 1.0, radius * 0.5, 0.05);
             if (i % 15 == 0) {
                 Fx.sound(level, c, SoundEvents.SAND_BREAK, 1.0F, 0.6F);
                 Fx.sound(level, c, SoundEvents.ENDER_DRAGON_FLAP, 0.9F, 0.7F);
@@ -216,7 +216,7 @@ public class SandSwordItem extends ElementalSwordItem {
                         double r = radius - s * 1.0;
                         level.sendParticles(sandDust(),
                                 target.x + Math.cos(aa + s * 0.6) * r, target.y + 0.3,
-                                target.z + Math.sin(aa + s * 0.6) * r, 2, 0.1, 0.1, 0.1, 0.02);
+                                target.z + Math.sin(aa + s * 0.6) * r, Fx.n(2), 0.1, 0.1, 0.1, 0.02);
                     }
                 }
             }
@@ -279,6 +279,16 @@ public class SandSwordItem extends ElementalSwordItem {
     // ------------------------------------------------------------------ пассивки
 
     @Override
+    protected net.minecraft.core.particles.ParticleOptions flareMain() {
+        return sandDust();
+    }
+
+    @Override
+    protected net.minecraft.core.particles.ParticleOptions flareAccent() {
+        return ParticleTypes.POOF;
+    }
+
+    @Override
     protected void onHit(ServerLevel level, LivingEntity target, LivingEntity attacker) {
         blind(target, 40);
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0));
@@ -292,9 +302,9 @@ public class SandSwordItem extends ElementalSwordItem {
     @Override
     protected void aura(ServerLevel level, Player player) {
         Vec3 h = Fx.handPos(player);
-        level.sendParticles(sandDust(), h.x, h.y, h.z, 3, 0.15, 0.2, 0.15, 0.02);
+        level.sendParticles(sandDust(), h.x, h.y, h.z, Fx.n(3), 0.15, 0.2, 0.15, 0.02);
         if (level.random.nextInt(4) == 0) {
-            level.sendParticles(ParticleTypes.POOF, h.x, h.y, h.z, 1, 0.1, 0.1, 0.1, 0.01);
+            level.sendParticles(ParticleTypes.POOF, h.x, h.y, h.z, Fx.n(1), 0.1, 0.1, 0.1, 0.01);
         }
     }
 

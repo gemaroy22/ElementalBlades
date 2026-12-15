@@ -130,7 +130,7 @@ public class MagmaMaceItem extends ElementalSwordItem {
             final Visual warn = Visual.disc(level, Blocks.MAGMA_BLOCK, spot.add(0.0, 0.06, 0.0), 0.4F, 0.05F, UP, 0.0F);
             warn.resize(2.6F, 0.05F, 2.6F, 6);
             TaskScheduler.schedule(g * 4, () -> {
-                level.sendParticles(ParticleTypes.LAVA, spot.x, spot.y + 0.3, spot.z, 4, 0.6, 0.1, 0.6, 0.0);
+                level.sendParticles(ParticleTypes.LAVA, spot.x, spot.y + 0.3, spot.z, Fx.n(4), 0.6, 0.1, 0.6, 0.0);
                 Fx.sound(level, spot, SoundEvents.LAVA_POP, 1.0F, 0.8F);
             });
             TaskScheduler.schedule(10 + g * 4, () -> {
@@ -229,9 +229,9 @@ public class MagmaMaceItem extends ElementalSwordItem {
                 ring.animate(new Vec3(0.0, 0.9, 0.0), new Vector3f((float) (radius * 1.5), 0.08F, (float) (radius * 1.5)),
                         Visual.spin(i * 9.0F, 0.0F, 1.0F, 0.0F), 3);
             }
-            level.sendParticles(ParticleTypes.FLAME, c.x, c.y + 1.0, c.z, 5, radius * 0.4, 0.6, radius * 0.4, 0.02);
+            level.sendParticles(ParticleTypes.FLAME, c.x, c.y + 1.0, c.z, Fx.n(5), radius * 0.4, 0.6, radius * 0.4, 0.02);
             if (i % 4 == 0) {
-                level.sendParticles(ParticleTypes.LAVA, c.x, c.y + 1.2, c.z, 2, radius * 0.4, 0.5, radius * 0.4, 0.0);
+                level.sendParticles(ParticleTypes.LAVA, c.x, c.y + 1.2, c.z, Fx.n(2), radius * 0.4, 0.5, radius * 0.4, 0.0);
             }
             if (i % 20 == 0) {
                 Fx.sound(level, c, SoundEvents.FIRE_AMBIENT, 1.0F, 0.7F);
@@ -275,6 +275,16 @@ public class MagmaMaceItem extends ElementalSwordItem {
 
     /** Удар: поджигает и взрывается брызгами лавы, задевая врагов рядом. */
     @Override
+    protected net.minecraft.core.particles.ParticleOptions flareMain() {
+        return ParticleTypes.LAVA;
+    }
+
+    @Override
+    protected net.minecraft.core.particles.ParticleOptions flareAccent() {
+        return ParticleTypes.SMALL_FLAME;
+    }
+
+    @Override
     protected void onHit(ServerLevel level, LivingEntity target, LivingEntity attacker) {
         burn(target, 4);
         Vec3 c = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
@@ -295,10 +305,10 @@ public class MagmaMaceItem extends ElementalSwordItem {
     @Override
     protected void aura(ServerLevel level, Player player) {
         Vec3 h = Fx.handPos(player);
-        level.sendParticles(ParticleTypes.DRIPPING_LAVA, h.x, h.y + 0.2, h.z, 1, 0.2, 0.2, 0.2, 0.0);
-        level.sendParticles(ParticleTypes.SMALL_FLAME, h.x, h.y, h.z, 2, 0.15, 0.2, 0.15, 0.01);
+        level.sendParticles(ParticleTypes.DRIPPING_LAVA, h.x, h.y + 0.2, h.z, Fx.n(1), 0.2, 0.2, 0.2, 0.0);
+        level.sendParticles(ParticleTypes.SMALL_FLAME, h.x, h.y, h.z, Fx.n(2), 0.15, 0.2, 0.15, 0.01);
         if (level.random.nextInt(4) == 0) {
-            level.sendParticles(ParticleTypes.SMOKE, h.x, h.y + 0.3, h.z, 1, 0.1, 0.1, 0.1, 0.01);
+            level.sendParticles(ParticleTypes.SMOKE, h.x, h.y + 0.3, h.z, Fx.n(1), 0.1, 0.1, 0.1, 0.01);
         }
     }
 
