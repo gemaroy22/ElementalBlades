@@ -136,6 +136,31 @@ public final class Fx {
         entity.hurtMarked = true;
     }
 
+    // ------------------------------------------------------------------ рывок
+
+    /** Свободная точка впереди игрока для рывка: до maxDist блоков, не внутри стен. Null, если места нет. */
+    public static Vec3 dashDestination(ServerLevel level, Player player, double maxDist) {
+        Vec3 start = player.position();
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        Vec3 end = eye.add(look.scale(maxDist));
+
+        BlockHitResult hit = level.clip(new ClipContext(eye, end,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        double travel = hit.getType() == HitResult.Type.MISS
+                ? maxDist
+                : Math.max(0.0, eye.distanceTo(hit.getLocation()) - 0.7);
+
+        for (double t = travel; t >= 1.5; t -= 0.5) {
+            Vec3 candidate = eye.add(look.scale(t)).subtract(0.0, player.getEyeHeight(), 0.0);
+            AABB moved = player.getBoundingBox().move(candidate.subtract(start));
+            if (level.noCollision(player, moved)) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
     // ------------------------------------------------------------------ прицел
 
     /**

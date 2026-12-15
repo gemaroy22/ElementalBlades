@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -25,7 +26,7 @@ import java.util.Set;
 /** Меч Воды: ПКМ — Приливный рывок, Shift+ПКМ — Целебный прилив. */
 public class WaterSwordItem extends ElementalSwordItem {
     public WaterSwordItem(Properties properties) {
-        super(properties, 60, 260, ChatFormatting.AQUA);
+        super(properties, 0x3FC8F0, 60, 260, 220);
     }
 
     /** Приливный рывок: бросок вперёд в водяном пузыре, за тобой остаются волновые кольца. */
@@ -203,6 +204,57 @@ public class WaterSwordItem extends ElementalSwordItem {
             }
             level.sendParticles(ParticleTypes.BUBBLE, c.x, c.y + 0.3, c.z, 6, 0.3, 0.8, 0.3, 0.05);
         });
+    }
+
+    /** Ледяная клетка: в точке прицела растут ледяные шипы, враги вмерзают в лёд, через 3 секунды лёд раскалывается. */
+    @Override
+    protected boolean tertiary(ServerLevel level, Player player) {
+        final Vec3 target = Fx.rayTarget(player, 20.0);
+        final double radius = 4.5;
+
+        Fx.sound(level, target, SoundEvents.GLASS_BREAK, 1.2F, 0.6F);
+        Fx.sound(level, target, SoundEvents.POWDER_SNOW_PLACE, 1.5F, 0.7F);
+        Fx.sound(level, target, SoundEvents.PLAYER_HURT_FREEZE, 1.2F, 0.8F);
+        Fx.screenFx(level, target, 30.0, 1.2F, 8, Fx.argb(60, 170, 230, 255), 8);
+        Visual.ringPulse(level, Blocks.LIGHT_BLUE_STAINED_GLASS, target.add(0.0, 0.15, 0.0), 2.0F,
+                (float) (radius * 2.2), 6);
+
+        final List<Visual> ice = new ArrayList<>();
+
+        // 3D: кольцо ледяных шипов вырастает из земли
+        for (int k = 0; k < 8; k++) {
+            double a = k * (Math.PI * 2.0 / 8.0);
+            Vec3 base = target.add(Math.cos(a) * 3.2, 0.1, Math.sin(a) * 3.2);
+            Quaternionf lean = Visual.spin(16.0F, (float) -Math.sin(a), 0.0F, (float) Math.cos(a));
+            Visual spike = Visual.block(level, Blocks.BLUE_ICE, base, new Vector3f(0.5F, 0.2F, 0.5F), lean);
+            spike.animateTo(base.add(0.0, 1.4, 0.0), new Vector3f(0.5F, 2.8F, 0.5F), lean, 4);
+            ice.add(spike);
+        }
+
+        // 3D: каждый враг запечатан в ледяной блок
+        for (LivingEntity e : Fx.enemiesAround(level, player, target, radius)) {
+            Fx.magic(player, e, 6.0F);
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 6));
+            e.setTicksFrozen(160);
+            float w = e.getBbWidth() + 0.7F;
+            float h = e.getBbHeight() + 0.5F;
+            ice.add(Visual.block(level, Blocks.ICE, e.position().add(0.0, h / 2.0 - 0.1, 0.0),
+                    new Vector3f(w, h, w), new Quaternionf()));
+            Fx.sound(level, e.position(), SoundEvents.GLASS_PLACE, 1.0F, 0.8F);
+        }
+
+        // через 3 секунды лёд раскалывается
+        TaskScheduler.schedule(60, () -> {
+            Fx.sound(level, target, SoundEvents.GLASS_BREAK, 1.5F, 0.9F);
+            Fx.shake(level, target, 20.0, 1.0F, 6);
+            for (Visual v : ice) {
+                v.shrinkAndRemove(4);
+            }
+            for (LivingEntity e : Fx.enemiesAround(level, player, target, radius)) {
+                Fx.magic(player, e, 4.0F);
+            }
+        });
+        return true;
     }
 
     @Override

@@ -24,7 +24,7 @@ public class FireSwordItem extends ElementalSwordItem {
     private static final Vec3 UP = new Vec3(0.0, 1.0, 0.0);
 
     public FireSwordItem(Properties properties) {
-        super(properties, 80, 260, ChatFormatting.GOLD);
+        super(properties, 0xFF8A1E, 80, 260, 200);
     }
 
     /** Огненная волна: веер настоящего пламени (display-блоки огня) расходится вперёд на ~10 блоков. */
@@ -181,6 +181,75 @@ public class FireSwordItem extends ElementalSwordItem {
             away = new Vec3(away.x, 0.0, away.z).normalize();
             Fx.launch(e, away.scale(1.0).add(0.0, 0.6, 0.0));
         }
+    }
+
+    /** Пылающий круг: шесть языков пламени кружат вокруг тебя 4 секунды и жгут врагов рядом. */
+    @Override
+    protected boolean tertiary(ServerLevel level, Player player) {
+        final int duration = 80;
+        final int count = 6;
+        Vec3 start = player.position();
+
+        player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 120, 0));
+        Fx.sound(level, start, SoundEvents.BLAZE_SHOOT, 1.0F, 0.5F);
+        Fx.sound(level, start, SoundEvents.FIRE_AMBIENT, 1.5F, 0.7F);
+        Fx.screenFx(level, start, 16.0, 0.7F, 8, Fx.argb(50, 255, 120, 20), 6);
+
+        // 3D: раскалённая площадка под ногами и шесть языков пламени
+        final Visual padA = Visual.disc(level, Blocks.MAGMA_BLOCK, start.add(0.0, 0.07, 0.0), 1.0F, 0.05F, UP, 0.0F);
+        final Visual padB = Visual.disc(level, Blocks.ORANGE_STAINED_GLASS, start.add(0.0, 0.12, 0.0), 1.0F, 0.05F, UP,
+                (float) (Math.PI / 4.0));
+        padA.resize(8.0F, 0.05F, 8.0F, 6);
+        padB.resize(8.0F, 0.05F, 8.0F, 6);
+        final Visual[] flames = new Visual[count];
+        for (int k = 0; k < count; k++) {
+            flames[k] = Visual.block(level, Blocks.FIRE, start.add(0.0, 0.9, 0.0),
+                    new Vector3f(1.8F, 1.8F, 1.8F), new Quaternionf());
+        }
+
+        TaskScheduler.repeat(duration, 1, i -> {
+            if (i == duration - 1) {
+                padA.shrinkAndRemove(4);
+                padB.shrinkAndRemove(4);
+                for (Visual v : flames) {
+                    v.shrinkAndRemove(4);
+                }
+            }
+            if (!player.isAlive() || player.level() != level) {
+                return;
+            }
+            Vec3 c = player.position();
+            padA.setAnchor(c.add(0.0, 0.07, 0.0));
+            padB.setAnchor(c.add(0.0, 0.12, 0.0));
+            for (Visual v : flames) {
+                v.setAnchor(c);
+            }
+            if (i % 3 == 0 && i < duration - 4) {
+                for (int k = 0; k < count; k++) {
+                    double theta = i * 0.3 + k * (Math.PI * 2.0 / count);
+                    Vec3 offset = new Vec3(Math.cos(theta) * 3.0, 0.9, Math.sin(theta) * 3.0);
+                    flames[k].animate(offset, new Vector3f(1.8F, 1.8F, 1.8F), new Quaternionf(), 3);
+                }
+                padB.spinTo(Visual.spin(i * 6.0F, 0.0F, 1.0F, 0.0F), 3);
+            }
+
+            Fx.ring(level, ParticleTypes.FLAME, c.add(0.0, 0.2, 0.0), 3.0, 18, 0.0);
+            if (i % 20 == 0) {
+                Fx.sound(level, c, SoundEvents.FIRE_AMBIENT, 1.2F, 0.8F);
+                Fx.shake(level, c, 12.0, 0.4F, 6);
+            }
+            if (i % 10 == 5) {
+                for (LivingEntity e : Fx.enemiesAround(level, player, c.add(0.0, 1.0, 0.0), 4.2)) {
+                    Fx.magic(player, e, 4.0F);
+                    e.setSecondsOnFire(4);
+                    Vec3 away = e.position().subtract(c);
+                    away = new Vec3(away.x, 0.0, away.z).normalize();
+                    Fx.launch(e, away.scale(0.5).add(0.0, 0.25, 0.0));
+                    Fx.sound(level, e.position(), SoundEvents.LAVA_POP, 0.8F, 1.0F);
+                }
+            }
+        });
+        return true;
     }
 
     @Override

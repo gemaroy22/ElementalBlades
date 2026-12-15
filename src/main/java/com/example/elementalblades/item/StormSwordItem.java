@@ -6,6 +6,7 @@ import com.example.elementalblades.util.Visual;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -28,7 +30,7 @@ import java.util.Set;
 /** Меч Шторма: ПКМ — Удар молнии (с цепной дугой), Shift+ПКМ — Грозовой вихрь. */
 public class StormSwordItem extends ElementalSwordItem {
     public StormSwordItem(Properties properties) {
-        super(properties, 80, 300, ChatFormatting.YELLOW);
+        super(properties, 0xFFE53A, 80, 300, 120);
     }
 
     /** Молния в точку прицела, дуга от меча и цепная дуга на ближайших врагов. */
@@ -196,6 +198,52 @@ public class StormSwordItem extends ElementalSwordItem {
                 }
             }
         });
+        return true;
+    }
+
+    /** Шаг молнии: мгновенный рывок на ~10 блоков вперёд, дуги молний по пути бьют врагов. */
+    @Override
+    protected boolean tertiary(ServerLevel level, Player player) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return false;
+        }
+        Vec3 dest = Fx.dashDestination(level, player, 10.0);
+        if (dest == null) {
+            return false;
+        }
+        Vec3 start = player.position();
+        Vec3 delta = dest.subtract(start);
+
+        // 3D: три дуги вдоль пути, молнии в начале и в конце, волны по земле
+        int pieces = 3;
+        for (int i = 0; i < pieces; i++) {
+            Vec3 a = start.add(delta.scale((double) i / pieces)).add(0.0, 1.0, 0.0);
+            Vec3 b = start.add(delta.scale((double) (i + 1) / pieces)).add(0.0, 1.0, 0.0);
+            Visual.lightning(level, a, b);
+        }
+        spawnBolt(level, start);
+        spawnBolt(level, dest);
+        Visual.ringPulse(level, Blocks.YELLOW_STAINED_GLASS, start.add(0.0, 0.15, 0.0), 1.5F, 7.0F, 5);
+        Visual.ringPulse(level, Blocks.YELLOW_STAINED_GLASS, dest.add(0.0, 0.15, 0.0), 1.5F, 7.0F, 5);
+
+        // урон тем, кто стоял на пути
+        AABB path = player.getBoundingBox().expandTowards(delta).inflate(1.5);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, path, t -> Fx.isValidTarget(player, t))) {
+            Fx.magic(player, e, 8.0F);
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 3));
+            e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
+            Fx.particles(level, ParticleTypes.ELECTRIC_SPARK, e.position().add(0.0, e.getBbHeight() * 0.5, 0.0), 25, 0.4, 0.3);
+        }
+
+        Fx.sound(level, start, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.2F, 1.4F);
+        Fx.sound(level, dest, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.0F, 1.2F);
+        Fx.sound(level, dest, SoundEvents.TRIDENT_THUNDER, 1.0F, 1.6F);
+        Fx.screenFx(level, dest, 24.0, 1.6F, 8, Fx.argb(90, 255, 255, 230), 5);
+
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 2));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, 1));
+        serverPlayer.connection.teleport(dest.x, dest.y, dest.z, player.getYRot(), player.getXRot());
+        player.fallDistance = 0.0F;
         return true;
     }
 

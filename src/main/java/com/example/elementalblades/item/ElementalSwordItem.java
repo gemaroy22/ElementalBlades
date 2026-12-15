@@ -1,11 +1,10 @@
 package com.example.elementalblades.item;
 
-import com.example.elementalblades.util.Fx;
-import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -13,32 +12,52 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraft.ChatFormatting;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Базовый класс стихийного меча.
- * ПКМ — первое умение, Shift+ПКМ — второе, удар (ЛКМ) — пассивный эффект,
- * пока меч в руке — аура из частиц и постоянный бонус (эффект зелья).
+ * Базовый класс стихийного меча с несколькими скиллами.
+ *
+ * Управление: клавиши Z / X / C применяют скилл 1 / 2 / 3 (ПКМ не используется);
+ * меню скиллов с кулдаунами рисуется слева снизу (см. client/ClientSkills).
+ *
+ * Время готовности каждого скилла хранится в NBT самого меча,
+ * поэтому оно синхронизируется с клиентом без отдельных пакетов и у каждого меча своё.
  */
 public abstract class ElementalSwordItem extends SwordItem {
-    private final int primaryCooldown;
-    private final int secondaryCooldown;
-    private final ChatFormatting color;
+    private static final String TAG_READY = "EbReady";
 
-    protected ElementalSwordItem(Properties properties, int primaryCooldown, int secondaryCooldown, ChatFormatting color) {
-        super(ModTiers.ELEMENTAL, 3, -2.4F, properties);
-        this.primaryCooldown = primaryCooldown;
-        this.secondaryCooldown = secondaryCooldown;
-        this.color = color;
+    private final int themeColor;
+    private final int[] cooldowns;
+
+    /**
+     * @param themeColor RGB-цвет стихии (подсветка в меню и тултипах)
+     * @param cooldowns  кулдаун каждого скилла в тиках; длина массива = число скиллов
+     */
+    protected ElementalSwordItem(Properties properties, int themeColor, int... cooldowns) {
+        this(properties, 3, -2.4F, themeColor, cooldowns);
     }
 
-    /** ПКМ. Вернуть false, если умение не удалось использовать (кулдаун не включится). */
+    /** Вариант с другим уроном/скоростью атаки (например, у посоха). */
+    protected ElementalSwordItem(Properties properties, int attackDamage, float attackSpeed,
+                                 int themeColor, int[] cooldowns) {
+        super(ModTiers.ELEMENTAL, attackDamage, attackSpeed, properties);
+        this.themeColor = themeColor;
+        this.cooldowns = cooldowns;
+    }
+
+    // ------------------------------------------------------------------ скиллы (реализуют мечи)
+
+    /** Скилл 1 (Z). Вернуть false, если применить не удалось: кулдаун не включится. */
     protected abstract boolean primary(ServerLevel level, Player player);
 
-    /** Shift + ПКМ. */
+    /** Скилл 2 (X). */
     protected abstract boolean secondary(ServerLevel level, Player player);
+
+    /** Скилл 3 (C). */
+    protected abstract boolean tertiary(ServerLevel level, Player player);
 
     /** Пассивный эффект при ударе. */
     protected abstract void onHit(ServerLevel level, LivingEntity target, LivingEntity attacker);
@@ -50,22 +69,72 @@ public abstract class ElementalSwordItem extends SwordItem {
     protected void heldPassive(ServerLevel level, Player player) {
     }
 
+    // ------------------------------------------------------------------ данные о скиллах
+
+    public int skillCount() {
+        return cooldowns.length;
+    }
+
+    public int getSkillCooldown(int index) {
+        return cooldowns[index];
+    }
+
+    public int getThemeColor() {
+        return themeColor;
+    }
+
+    /** Ключ перевода названия скилла; описание лежит по ключу + ".desc". */
+    public String skillNameKey(int index) {
+        return getDescriptionId().replaceFirst("^item\\.", "skill.") + "." + index;
+    }
+
+    /** Сколько тиков осталось до готовности скилла (0 — готов). */
+    public int cooldownLeft(ItemStack stack, int index, long now) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null) {
+            return 0;
+        }
+        long left = tag.getLong(TAG_READY + index) - now;
+        if (left <= 0 || left > cooldowns[index]) { // второе условие — защита от сбитого времени мира
+            return 0;
+        }
+        return (int) left;
+    }
+
+    // ------------------------------------------------------------------ применение
+
+    /** Применить скилл index, если он готов. Вызывать только на сервере. */
+    public boolean tryCast(ServerLevel level, ServerPlayer player, ItemStack stack, int index, InteractionHand hand) {
+        if (index < 0 || index >= skillCount()) {
+            return false;
+        }
+        if (cooldownLeft(stack, index, level.getGameTime()) > 0) {
+            return false;
+        }
+        boolean used = switch (index) {
+            case 0 -> primary(level, player);
+            case 1 -> secondary(level, player);
+            default -> tertiary(level, player);
+        };
+        if (!used) {
+            return false;
+        }
+        stack.getOrCreateTag().putLong(TAG_READY + index, level.getGameTime() + cooldowns[index]);
+        stack.hurtAndBreak(2, player, p -> p.broadcastBreakEvent(hand));
+        return true;
+    }
+
+    /** Нажатие клавиши скилла из пакета: применить скилл index. */
+    public void handleKey(ServerLevel level, ServerPlayer player, ItemStack stack, int index) {
+        if (tryCast(level, player, stack, index, InteractionHand.MAIN_HAND)) {
+            player.swing(InteractionHand.MAIN_HAND, true);
+        }
+    }
+
+    /** Смена NBT (кулдауны) не должна "переподнимать" меч в руке. */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (player.getCooldowns().isOnCooldown(this)) {
-            return InteractionResultHolder.fail(stack);
-        }
-        if (level instanceof ServerLevel server) {
-            boolean sneaking = player.isShiftKeyDown();
-            boolean used = sneaking ? secondary(server, player) : primary(server, player);
-            if (!used) {
-                return InteractionResultHolder.fail(stack);
-            }
-            player.getCooldowns().addCooldown(this, sneaking ? secondaryCooldown : primaryCooldown);
-            stack.hurtAndBreak(2, player, p -> p.broadcastBreakEvent(hand));
-        }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged || oldStack.getItem() != newStack.getItem();
     }
 
     @Override
@@ -94,10 +163,17 @@ public abstract class ElementalSwordItem extends SwordItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        String key = getDescriptionId();
-        tooltip.add(Component.translatable(key + ".tooltip.primary").withStyle(color));
-        tooltip.add(Component.translatable(key + ".tooltip.secondary").withStyle(color));
-        tooltip.add(Component.translatable(key + ".tooltip.passive").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable(key + ".tooltip.held").withStyle(ChatFormatting.DARK_GRAY));
+        for (int i = 0; i < skillCount(); i++) {
+            String key = skillNameKey(i);
+            tooltip.add(Component.literal("[" + (i + 1) + "] ")
+                    .append(Component.translatable(key))
+                    .append(" — ")
+                    .append(Component.translatable(key + ".desc"))
+                    .withStyle(style -> style.withColor(themeColor)));
+        }
+        String id = getDescriptionId();
+        tooltip.add(Component.translatable(id + ".tooltip.passive").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(id + ".tooltip.held").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("tooltip.elementalblades.controls").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

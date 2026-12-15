@@ -24,7 +24,7 @@ import org.joml.Vector3f;
 /** Меч Тьмы: ПКМ — Теневой рывок, Shift+ПКМ — Бездна. */
 public class DarkSwordItem extends ElementalSwordItem {
     public DarkSwordItem(Properties properties) {
-        super(properties, 70, 280, ChatFormatting.DARK_PURPLE);
+        super(properties, 0xB04CE8, 70, 280, 240);
     }
 
     /** Теневой рывок: телепорт вперёд до 11 блоков, на пути остаются тени-двойники и X-разрезы. */
@@ -270,6 +270,49 @@ public class DarkSwordItem extends ElementalSwordItem {
             away = new Vec3(away.x, 0.0, away.z).normalize();
             Fx.launch(e, away.scale(1.3).add(0.0, 0.5, 0.0));
         }
+    }
+
+    /** Жатва душ: 4 импульса высасывают жизнь из врагов вокруг и лечат тебя. */
+    @Override
+    protected boolean tertiary(ServerLevel level, Player player) {
+        final double radius = 8.0;
+        Vec3 start = player.position();
+
+        Fx.sound(level, start, SoundEvents.SOUL_ESCAPE, 1.5F, 0.6F);
+        Fx.sound(level, start, SoundEvents.WARDEN_HEARTBEAT, 1.5F, 0.8F);
+        Fx.screenFx(level, start, 20.0, 0.8F, 10, Fx.argb(60, 80, 0, 120), 10);
+        Visual.ringPulse(level, Blocks.PURPLE_STAINED_GLASS, start.add(0.0, 0.15, 0.0), 2.0F, (float) (radius * 2.0), 8);
+
+        TaskScheduler.repeat(4, 5, i -> {
+            if (!player.isAlive() || player.level() != level) {
+                return;
+            }
+            Vec3 me = player.position().add(0.0, 1.1, 0.0);
+            int shown = 0;
+            int healed = 0;
+            for (LivingEntity e : Fx.enemiesAround(level, player, player.position(), radius)) {
+                Vec3 from = e.position().add(0.0, e.getBbHeight() * 0.5, 0.0);
+                Fx.magic(player, e, 3.5F);
+                e.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 0));
+                e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30, 0));
+                Fx.particles(level, ParticleTypes.SCULK_SOUL, from, 4, 0.3, 0.02);
+
+                if (shown < 8) { // не плодим слишком много сущностей-эффектов
+                    shown++;
+                    Visual.beam(level, Blocks.PURPLE_CONCRETE, from, me, 0.07F).shrinkAndRemove(5);
+                    Visual orb = Visual.cube(level, Blocks.CRYING_OBSIDIAN, from, 0.35F);
+                    orb.animateTo(me, new Vector3f(0.2F, 0.2F, 0.2F), new Quaternionf(), 5);
+                    orb.removeAfter(9);
+                }
+                if (healed < 4) {
+                    healed++;
+                    player.heal(1.0F);
+                }
+            }
+            Fx.sound(level, player.position(), SoundEvents.SOUL_ESCAPE, 1.0F, 1.0F + i * 0.1F);
+            Fx.shake(level, player.position(), 14.0, 0.6F, 5);
+        });
+        return true;
     }
 
     @Override
