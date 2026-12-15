@@ -64,5 +64,15 @@
   "skill.elementalblades.nature_staff.2": "Forest Grasp",
   "skill.elementalblades.nature_staff.2.desc": "vines hold enemies, then a flower bursts",
   "item.elementalblades.nature_staff.tooltip.passive": "Hits poison the enemy",
-  "item.elementalblades.nature_staff.tooltip.held": "Held: Regeneration I"
+  "item.elementalblades.nature_staff.tooltip.held": "Held: Regeneration I",
+  "item.elementalblades.magma_core": "Magma Core",
+  "item.elementalblades.magma_mace": "Magma Mace",
+  "skill.elementalblades.magma_mace.0": "Crushing Blow",
+  "skill.elementalblades.magma_mace.0.desc": "ground slam: magma cracks, a blast and knock-up",
+  "skill.elementalblades.magma_mace.1": "Lava Geysers",
+  "skill.elementalblades.magma_mace.1.desc": "six lava columns burst out at the target",
+  "skill.elementalblades.magma_mace.2": "Magma Carapace",
+  "skill.elementalblades.magma_mace.2.desc": "5s of protection and burning rocks, ends in an eruption",
+  "item.elementalblades.magma_mace.tooltip.passive": "Hits ignite the enemy and splash nearby foes",
+  "item.elementalblades.magma_mace.tooltip.held": "Held: fire resistance"
 }

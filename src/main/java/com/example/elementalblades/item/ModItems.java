@@ -18,6 +18,7 @@ public final class ModItems {
     public static final RegistryObject<Item> DARK_CORE = core("dark_core");
     public static final RegistryObject<Item> SAND_CORE = core("sand_core");
     public static final RegistryObject<Item> NATURE_CORE = core("nature_core");
+    public static final RegistryObject<Item> MAGMA_CORE = core("magma_core");
 
     // --- Мечи ---
     public static final RegistryObject<Item> FIRE_SWORD = ITEMS.register("fire_sword",
@@ -35,6 +36,10 @@ public final class ModItems {
     // --- Посох (не меч, но использует ту же систему скиллов Z / X / C)
     public static final RegistryObject<Item> NATURE_STAFF = ITEMS.register("nature_staff",
             () -> new NatureStaffItem(new Item.Properties().rarity(Rarity.EPIC)));
+
+    // --- Булава (тяжёлое оружие с той же системой скиллов Z / X / C)
+    public static final RegistryObject<Item> MAGMA_MACE = ITEMS.register("magma_mace",
+            () -> new MagmaMaceItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     private static RegistryObject<Item> core(String name) {
         return ITEMS.register(name, () -> new Item(new Item.Properties().rarity(Rarity.RARE)));

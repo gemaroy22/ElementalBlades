@@ -64,5 +64,15 @@
   "skill.elementalblades.nature_staff.2": "Хватка леса",
   "skill.elementalblades.nature_staff.2.desc": "лозы удерживают врагов, затем цветок взрывается",
   "item.elementalblades.nature_staff.tooltip.passive": "Удар отравляет врага",
-  "item.elementalblades.nature_staff.tooltip.held": "В руке: Регенерация I"
+  "item.elementalblades.nature_staff.tooltip.held": "В руке: Регенерация I",
+  "item.elementalblades.magma_core": "Магматическое ядро",
+  "item.elementalblades.magma_mace": "Магматическая булава",
+  "skill.elementalblades.magma_mace.0": "Сокрушающий удар",
+  "skill.elementalblades.magma_mace.0.desc": "удар по земле: трещины магмы, взрыв и подброс врагов",
+  "skill.elementalblades.magma_mace.1": "Лавовые гейзеры",
+  "skill.elementalblades.magma_mace.1.desc": "шесть лавовых столбов прорываются в точке прицела",
+  "skill.elementalblades.magma_mace.2": "Магматический панцирь",
+  "skill.elementalblades.magma_mace.2.desc": "5 с защита и горящие глыбы вокруг, в конце извержение",
+  "item.elementalblades.magma_mace.tooltip.passive": "Удар поджигает врага и задевает соседей",
+  "item.elementalblades.magma_mace.tooltip.held": "В руке: огнестойкость"
 }
